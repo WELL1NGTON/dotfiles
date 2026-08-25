@@ -8,7 +8,6 @@ local gears = require("gears")
 local gfs   = require("gears.filesystem")
 local beautiful = require("beautiful")
 local naughty = require("naughty")
-require("awful.autofocus")
 require("awful.hotkeys_popup.keys")
 
 -- {{{ Error handling

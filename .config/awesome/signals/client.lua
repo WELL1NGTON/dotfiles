@@ -1,10 +1,12 @@
--- Runtime client signals: sloppy focus, fullscreen wibar hiding, focus visibility.
+-- Runtime client signals: sloppy focus, fullscreen wibar hiding, and focus
+-- visibility.
 
 local awful = require("awful")
+require("awful.autofocus")
 
 -- Enable sloppy focus, so that focus follows mouse.
-client.connect_signal("button::press", function(c)
-    c:activate({ context = "mouse_move", raise = false })
+client.connect_signal("mouse::enter", function(c)
+    c:activate({ context = "mouse_enter", raise = false })
 end)
 
 client.connect_signal("property::fullscreen", function(c)
