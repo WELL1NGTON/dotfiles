@@ -58,10 +58,10 @@ local editor_cmd = terminal .. " -e " .. editor
 local modkey = "Mod4"
 
 -- function helper to show/hide titlebars
-local function update_titlebars_visible()
+local function update_titlebars_visible(visible)
     local current_clients = client.get()
     for _, c in ipairs(current_clients) do
-        if is_titlebars_visible then
+        if visible then
             awful.titlebar.show(c)
         else
             awful.titlebar.hide(c)

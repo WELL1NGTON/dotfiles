@@ -73,7 +73,7 @@ awful.keyboard.append_global_keybindings({
     -- my custom keybindings
     awful.key({ modkey, "Shift" }, "t", function()
         H.is_titlebars_visible = not H.is_titlebars_visible
-        H.update_titlebars_visible()
+        H.update_titlebars_visible(H.is_titlebars_visible)
     end, {
         description = "temporary tests enable/disable titlebars",
         group = "awesome",

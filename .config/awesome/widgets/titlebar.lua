@@ -49,7 +49,7 @@ end)
 
 -- hide_all() is called by rc.lua after initial load to ensure all existing titlebars are hidden.
 local function hide_all()
-    H.update_titlebars_visible()
+    H.update_titlebars_visible(H.is_titlebars_visible)
 end
 
 return {
