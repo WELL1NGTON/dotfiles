@@ -20,10 +20,10 @@ local autorun_apps = {
     "nm-applet",
     -- ------------ system-config-printer-applet: applet for printer ------------ --
     "system-config-printer-applet",
-    -- ------- required for polkit authentication (not in path by default) ------ --
-    "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1",
-    -- -------------- gnome-keyring: daemon for password management ------------- --
-    { "gnome-keyring-daemon", "--start",                                  "--components=secrets" },
+    -- ---------------------- polkit authentication agent ---------------------- --
+    "/usr/bin/lxqt-policykit-agent",
+    -- ------------------------- KWallet PAM helper ----------------------------- --
+    "/usr/lib/pam_kwallet_init",
     -- ---------------- xbindkeys: daemon for keyboard shortcuts ---------------- --
     -- { "xbindkeys",                          "-f",                                       os.getenv("XDG_CONFIG_HOME") .. "/xbindkeys/config" },
     -- playerctld: daemon for controlling music players
