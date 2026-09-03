@@ -1,5 +1,8 @@
 #!/bin/sh
 
+export XDG_CURRENT_DESKTOP=awesome
+export XDG_SESSION_DESKTOP=awesome
+
 if command -v nvidia-settings >/dev/null 2>&1 && [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/nvidia/settings" ]; then
     nvidia-settings --load-config-only --config=${XDG_CONFIG_HOME:-$HOME/.config}/nvidia/settings
 fi
@@ -27,12 +30,12 @@ xrdb -load -I"${XDG_CONFIG_HOME:-$HOME/.config}"/X11 "${XDG_CONFIG_HOME:-$HOME/.
 #--- PT-BR ABNT2 ---#
 # setxkbmap -model pc105 -layout br -variant abnt2
 #--- US/BR ---#
-setxkbmap us,br -variant intl,abnt2 -model pc104,pc104 -option grp:alt_caps_toggle
+setxkbmap us,br -variant intl,abnt2 -model pc104,pc104 -option grp:alt_caps_toggle,shift:both_capslock_cancel
 
 # Start xbindkeys with the specified configuration file
-if ! pgrep -x "xbindkeys" >/dev/null; then
-    xbindkeys -f "${XDG_CONFIG_HOME:-$HOME/.config}/xbindkeys/config" &
-fi
+# if ! pgrep -x "xbindkeys" >/dev/null; then
+#     xbindkeys -f "${XDG_CONFIG_HOME:-$HOME/.config}/xbindkeys/config" &
+# fi
 
 # Start the light-locker screen locker
 if pgrep -x "lightdm" >/dev/null && ! pgrep -x "light-locker" >/dev/null; then
@@ -51,6 +54,6 @@ xidlehook --detect-sleep --timer 1800 'systemctl suspend' '' &
 if command -v dbus-update-activation-environment >/dev/null 2>&1; then
     dbus-update-activation-environment --systemd \
         DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS PATH WAYLAND_DISPLAY \
-        XDG_CURRENT_DESKTOP DESKTOP_SESSION XDG_DATA_DIRS
+        XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP DESKTOP_SESSION XDG_DATA_DIRS
     systemctl --user import-environment DISPLAY XAUTHORITY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP DESKTOP_SESSION
 fi

@@ -25,7 +25,7 @@ local autorun_apps = {
     -- ------------------------- KWallet PAM helper ----------------------------- --
     "/usr/lib/pam_kwallet_init",
     -- ---------------- xbindkeys: daemon for keyboard shortcuts ---------------- --
-    -- { "xbindkeys",                          "-f",                                       os.getenv("XDG_CONFIG_HOME") .. "/xbindkeys/config" },
+    { "xbindkeys","-f",os.getenv("XDG_CONFIG_HOME") .. "/xbindkeys/config" },
     -- playerctld: daemon for controlling music players
     { "playerctld",           "daemon" },
     --
@@ -49,7 +49,7 @@ local autorun_apps_no_startup_id = {
     -- pasystray: applet for pulseaudio volume control
     { "pasystray", "--key-grabbing" },
     -- pcmanfm: file manager
-    { "pcmanfm",   "--daemon-mode", "--no-desktop" },
+    { "pcmanfm-qt", "--daemon-mode" },
     -- ------------------ cbatticon: applet for battery status ------------------ --
     -- "cbatticon",
 }
