@@ -7,7 +7,22 @@ if [ ! -d $(dirname $HISTFILE) ]; then
 fi
 
 # PATH
-PATH="$HOME/.local/bin:${XDG_DATA_HOME:-$HOME/.local/share}/npm/bin:$PNPM_HOME:$GOPATH/bin:$HOME/.cargo/bin:$DOTNET_CLI_HOME/.dotnet/tools:$HOME/.local/share/dotnet/tools:$PATH:/var/lib/flatpak/exports/bin:/var/lib/snapd/snap/bin"
+typeset -U path PATH
+
+path=(
+  "$HOME/.local/bin"
+  "${XDG_DATA_HOME:-$HOME/.local/share}/npm/bin"
+  ${PNPM_HOME:+"$PNPM_HOME"}
+  "${GOPATH:-$HOME/go}/bin"
+  "${CARGO_HOME:-$HOME/.cargo}/bin"
+  "$HOME/.dotnet/tools"
+  "$HOME/.local/share/dotnet/tools"
+
+  $path
+
+  /var/lib/flatpak/exports/bin
+  /var/lib/snapd/snap/bin
+)
 
 ZSH_THEME="spaceship"
 
