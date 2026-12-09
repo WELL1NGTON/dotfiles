@@ -1,6 +1,10 @@
----------------------------
--- Default awesome theme --
----------------------------
+-- ============================================================================
+-- FADING HOURS
+-- Inspired by "Lost Papers", an animation by Kirokaze. Base colors extracted
+-- using ColorKit (https://colorkit.co/color-palette-from-image/) and adjusted
+-- for a readable, sunset-inspired desktop theme. Matches Xresources/terminals.
+-- Original widgets, icons, layouts, fonts and wallpaper setup are preserved.
+-- ============================================================================
 
 local naughty = require("naughty")
 local theme_assets = require("beautiful.theme_assets")
@@ -17,71 +21,148 @@ local lgi = require("lgi")
 local Gtk = lgi.require("Gtk", "3.0")
 
 local function get_icon_path(icon_name)
-    local theme = Gtk.IconTheme.get_default()
-    local info = theme:lookup_icon(icon_name, 48, 0)
+    local icon_theme = Gtk.IconTheme.get_default()
+    local info = icon_theme:lookup_icon(icon_name, 48, 0)
     if info then
         return info:get_filename()
     end
     return nil
 end
 
+-- ============================================================================
+-- FADING HOURS PALETTE
+-- Green is slightly brighter to keep ANSI green readable against #000204.
+-- The focused tag/window border stays sunset orange, not green.
+-- ============================================================================
+local palette = {
+    background    = "#000204", -- darker, almost-black evening shadows (was #000409)
+    foreground    = "#D8CBB4", -- warm parchment
+    cursor        = "#FF963F", -- brighter orange edge (was #FF9D4F)
+    focus         = "#F08B43", -- focused tag/menu/button accent; sunset orange
+
+    black         = "#101F2A", -- darker window / panel surfaces (was #152734)
+    red           = "#B9634F", -- muted terracotta
+    green         = "#8BC594", -- readable, muted evening foliage
+    yellow        = "#F09A55", -- warmer sunset orange (was #E0A067)
+    blue          = "#588B9B", -- blue-grey buildings
+    magenta       = "#AC8281", -- dusty rose haze
+    cyan          = "#6B9F9E", -- muted blue-green
+    white         = "#C4B8A2", -- weathered paper
+
+    bright_black  = "#506F74", -- dusk shadow
+    bright_red    = "#DE795F", -- warm coral
+    bright_green  = "#B3DBA9", -- foliage catching the last sunlight
+    bright_yellow = "#FFB76B", -- more orange sunset glow (was #FFC07C)
+    bright_blue   = "#80B4BF", -- pale sky
+    bright_magenta= "#C39A95", -- rose highlight
+    bright_cyan   = "#93C2BC", -- misty turquoise
+    bright_white  = "#F1E6D1", -- cream paper
+}
+
+-- Fonts (unchanged)
 -- theme.font = "Fira Sans 10"
 theme.font = "Fira Sans 12"
 theme.menu_font = "Fira Sans 12"
 
-theme.bg_normal = "#222222"
-theme.bg_focus = "#636ddc"
-theme.bg_urgent = "#ff0000"
-theme.bg_minimize = "#444444"
+-- Original AwesomeWM colors (commented out for reference):
+-- theme.bg_normal   = "#222222"
+-- theme.bg_focus    = "#636ddc"
+-- theme.bg_urgent   = "#ff0000"
+-- theme.bg_minimize = "#444444"
+-- theme.fg_normal   = "#aaaaaa"
+-- theme.fg_focus    = "#ffffff"
+-- theme.fg_urgent   = "#ffffff"
+-- theme.fg_minimize = "#ffffff"
+-- theme.border_normal = "#000000"
+-- theme.border_focus  = "#636ddc"
+-- theme.border_marked = "#91231c"
+
+-- Global UI colors: near-black panels with orange sunset focus
+-- The sunset-orange focus is used sparingly, not as a large panel background.
+theme.bg_normal = palette.background
+theme.bg_focus = palette.focus
+theme.bg_urgent = palette.red
+theme.bg_minimize = palette.black
 theme.bg_systray = theme.bg_normal
 
-theme.fg_normal = "#aaaaaa"
-theme.fg_focus = "#ffffff"
-theme.fg_urgent = "#ffffff"
-theme.fg_minimize = "#ffffff"
+theme.fg_normal = palette.foreground
+theme.fg_focus = palette.background -- dark text on amber is more legible
+theme.fg_urgent = palette.bright_white
+theme.fg_minimize = palette.bright_black
 
 theme.useless_gap = dpi(4)
 theme.border_width = dpi(2)
-theme.border_normal = "#000000"
-theme.border_focus = "#636ddc"
-theme.border_marked = "#91231c"
+theme.border_normal = palette.black
+theme.border_focus = palette.cursor
+theme.border_marked = palette.bright_red
 
--- There are other variable sets
--- overriding the default one when
--- defined, the sets are:
--- taglist_[bg|fg]_[focus|urgent|occupied|empty|volatile]
--- tasklist_[bg|fg]_[focus|urgent]
--- titlebar_[bg|fg]_[normal|focus]
--- tooltip_[font|opacity|fg_color|bg_color|border_width|border_color]
--- prompt_[fg|bg|fg_cursor|bg_cursor|font]
--- hotkeys_[bg|fg|border_width|border_color|shape|opacity|modifiers_fg|label_bg|label_fg|group_margin|font|description_font]
--- Example:
---theme.taglist_bg_focus = "#ff0000"
+-- Taglist: active tag gets a stronger, sunset-orange highlight.
+theme.taglist_bg_normal = palette.background
+theme.taglist_fg_normal = palette.white
+theme.taglist_bg_focus = palette.focus
+theme.taglist_fg_focus = palette.background
+theme.taglist_bg_occupied = palette.black
+theme.taglist_fg_occupied = palette.foreground
+theme.taglist_bg_empty = palette.background
+theme.taglist_fg_empty = palette.bright_black
+theme.taglist_bg_urgent = palette.red
+theme.taglist_fg_urgent = palette.bright_white
+
+-- Tasklist: focused windows use blue-black shadow + orange text, not an orange slab.
+theme.tasklist_bg_normal = palette.background
+theme.tasklist_fg_normal = palette.foreground
+theme.tasklist_bg_focus = palette.black
+theme.tasklist_fg_focus = palette.focus
+theme.tasklist_bg_urgent = palette.red
+theme.tasklist_fg_urgent = palette.bright_white
+theme.tasklist_bg_minimize = palette.background
+theme.tasklist_fg_minimize = palette.bright_black
+
+-- Titlebars / menus / tooltips / notifications
+theme.titlebar_bg_normal = palette.background
+theme.titlebar_fg_normal = palette.white
+theme.titlebar_bg_focus = palette.black
+theme.titlebar_fg_focus = palette.focus
+
+theme.menu_bg_normal = palette.black
+theme.menu_fg_normal = palette.foreground
+theme.menu_bg_focus = palette.focus
+theme.menu_fg_focus = palette.background
+theme.menu_border_color = palette.bright_black
+theme.menu_border_width = dpi(1)
+
+theme.tooltip_bg_color = palette.black
+theme.tooltip_fg_color = palette.foreground
+theme.tooltip_border_color = palette.bright_black
+theme.tooltip_border_width = dpi(1)
+
+theme.notification_bg = palette.black
+theme.notification_fg = palette.foreground
+theme.notification_border_color = palette.bright_black
+theme.notification_border_width = dpi(1)
+
+theme.prompt_bg = palette.black
+theme.prompt_fg = palette.foreground
+theme.prompt_bg_cursor = palette.cursor
+theme.prompt_fg_cursor = palette.background
+
+theme.hotkeys_bg = palette.black
+theme.hotkeys_fg = palette.foreground
+theme.hotkeys_border_color = palette.bright_black
+theme.hotkeys_label_fg = palette.focus
+theme.hotkeys_modifiers_fg = palette.bright_cyan
 
 -- Generate taglist squares:
 local taglist_square_size = dpi(4)
 theme.taglist_squares_sel = theme_assets.taglist_squares_sel(taglist_square_size, theme.fg_normal)
 theme.taglist_squares_unsel = theme_assets.taglist_squares_unsel(taglist_square_size, theme.fg_normal)
 
--- Variables set for theming notifications:
--- notification_font
--- notification_[bg|fg]
--- notification_[width|height|margin]
--- notification_[border_color|border_width|shape|opacity]
-
--- Variables set for theming the menu:
--- menu_[bg|fg]_[normal|focus]
--- menu_[border_color|border_width]
+-- Menu layout and icon (unchanged)
 theme.menu_submenu_icon = get_icon_path("pan-end-symbolic")
 theme.menu_height = dpi(20)
 theme.menu_width = dpi(100)
 
--- You can add as many variables as
--- you wish and access them by using
--- beautiful.variable in your rc.lua
---theme.bg_widget = "#cc0000"
-
--- Define the image to load
+-- Titlebar icons (unchanged)
 theme.titlebar_close_button_normal = get_icon_path("window-close-symbolic")
 theme.titlebar_close_button_focus = get_icon_path("window-close")
 
@@ -108,6 +189,7 @@ theme.titlebar_maximized_button_focus_inactive = get_icon_path("view-fullscreen"
 theme.titlebar_maximized_button_normal_active = get_icon_path("view-restore-symbolic")
 theme.titlebar_maximized_button_focus_active = get_icon_path("view-restore")
 
+-- Wallpaper setup (unchanged). This does not replace your separately configured GIF wallpaper.
 local background_path = "/usr/share/backgrounds/archlinux/landscape.jpg"
 
 if not gfs.file_readable(background_path) then
@@ -115,7 +197,7 @@ if not gfs.file_readable(background_path) then
 end
 theme.wallpaper = background_path
 
--- You can use your own layout icons like this:
+-- Layout icons (unchanged)
 theme.layout_fairh = global_themes_path .. "default/layouts/fairhw.png"
 theme.layout_fairv = global_themes_path .. "default/layouts/fairvw.png"
 theme.layout_floating = global_themes_path .. "default/layouts/floatingw.png"
@@ -133,8 +215,7 @@ theme.layout_cornerne = global_themes_path .. "default/layouts/cornernew.png"
 theme.layout_cornersw = global_themes_path .. "default/layouts/cornersww.png"
 theme.layout_cornerse = global_themes_path .. "default/layouts/cornersew.png"
 
--- Arch awesome icon modified to be blue
--- source: https://sources.archlinux.org/other/artwork/archlinux-artwork-1.6.tar.gz
+-- Custom Arch icons (paths unchanged; their SVG fill colors are defined in the SVG files)
 theme.awesome_icon = themes_path .. "mytheme/archlinux-wm-awesome.svg"
 theme.awesome_icon_highlight = themes_path .. "mytheme/archlinux-wm-awesome-highlight.svg"
 
@@ -146,18 +227,16 @@ theme.awesome_icon_highlight = themes_path .. "mytheme/archlinux-wm-awesome-high
 
 -- theme.awesome_icon_highlighted = awesome_icon_data_as_str
 
-
-
--- Define the icon theme for application icons. If not set then the icons
--- from /usr/share/icons and /usr/share/icons/hicolor will be used.
+-- Define the icon theme for application icons (unchanged)
 theme.icon_theme = nil
 
--- Set different colors for urgent notifications.
+-- Critical notifications: terracotta instead of pure red
 naughty.config.presets.critical = {
-    bg = "#ff0000",
-    fg = "#ffffff",
+    bg = palette.red,
+    fg = palette.bright_white,
 }
 
 return theme
 
--- vim: filetype=lua:expandtab:shiftwidth=4:tabstop=8:softtabstop=4:textwidth=80
+-- vim: set ft=lua fenc=utf-8 et sw=4 ts=8 sts=4:
+-- vim: set tw=80 fdm=marker:

@@ -10,6 +10,14 @@ local beautiful = require("beautiful")
 local naughty = require("naughty")
 require("awful.hotkeys_popup.keys")
 
+
+
+awful.spawn.with_shell(
+    os.getenv("HOME") .. "/.config/awesome/autostart.sh"
+)
+
+
+
 -- {{{ Error handling
 naughty.connect_signal("request::display_error", function(message, startup)
     naughty.notification({
@@ -68,4 +76,5 @@ end
 require("lib.autorun")
 -- }}}
 
--- vim:fileencoding=utf-8:foldmethod=marker
+-- vim: set ft=lua fenc=utf-8 et sw=4 ts=8 sts=4:
+-- vim: set tw=80 fdm=marker:

@@ -148,6 +148,23 @@ ruled.client.connect_signal("request::rules", function()
     })
 
     ruled.client.append_rule({
+        rule_any = {
+            class = {
+                "Proton VPN",
+                "protonvpn-app",
+                "Protonvpn-app",
+            },
+        },
+        properties = {
+            screen = 1,
+            tag = "9",
+            floating = true,
+            ontop = true,
+            placement = awful.placement.top_right,
+        },
+    })
+
+    ruled.client.append_rule({
         id = "inside-client",
         rule_any = {
             class = {
@@ -220,6 +237,24 @@ ruled.client.connect_signal("request::rules", function()
             }
         },
         properties = { screen = 1, tag = "7", floating = false },
+    })
+
+    ruled.client.append_rule({
+        id = "lumo-search",
+        rule = {
+            class = "^[Ll]umo%-desktop$",
+            name = "Search",
+        },
+        properties = {
+            floating = true,
+            placement = awful.placement.top_center,
+            ontop = true,
+            skip_taskbar = true,
+            titlebars_enabled = false,
+            requests_no_titlebar = true,
+            border_width = 0,
+            focusable = true,
+        },
     })
 
     -- Rules for xwinwrap "wallpaper"

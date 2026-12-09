@@ -25,15 +25,12 @@ local autorun_apps = {
     -- ------------------------- KWallet PAM helper ----------------------------- --
     "/usr/lib/pam_kwallet_init",
     -- ---------------- xbindkeys: daemon for keyboard shortcuts ---------------- --
-    { "xbindkeys","-f",os.getenv("XDG_CONFIG_HOME") .. "/xbindkeys/config" },
+    { "xbindkeys", "-f", (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config") ) .. "/xbindkeys/config" },
     -- playerctld: daemon for controlling music players
     { "playerctld",           "daemon" },
-    --
-    -- { "dex",                                "/usr/share/applications/torguard.desktop" },
-    { "dex",                  "/usr/share/applications/protonvpn.desktop" },
-    -- { "flatpak",                            "run",                                     "it.mijorus.smile",                   "--start-hidden" },
     -- --------------------------- clip persist script -------------------------- --
     os.getenv("HOME") .. "/.local/bin/clip-persist",
+    -- -------------------------- set wallpaper script -------------------------- --
     os.getenv("HOME") .. "/.local/bin/set-wallpaper",
     os.getenv("HOME") .. "/.local/bin/set-animated-wallpaper",
     ---------------------------- lock screen script --------------------------- --
@@ -109,7 +106,7 @@ awful.spawn.with_shell([[
 -- Skips entries with Hidden=true, NoDisplay=true, or OnlyShowIn that doesn't
 -- include "Awesome". Uses dex to launch.
 local function load_desktop_autostarts()
-    local env_val = os.getenv("AWESOME_DESKTOP_AUTOSTART")
+    local env_val = os.getenv("AWESOME_DESKTOP_AUTOSTART") or "true"
     if env_val ~= "1" and env_val ~= "true" then
         return
     end
@@ -156,14 +153,45 @@ local function load_desktop_autostarts()
         return false
     end
 
-    local desktop_files = gears.table.hasitems(gears.filesystem.search_by_pattern(
-        ".*%.desktop$",
-        autostart_dir
-    ))
-
-    if not desktop_files then
+    -- List .desktop files in the autostart directory using Gio
+    local gfile = require("lgi").Gio.File.new_for_path(autostart_dir)
+    local enumerator = gfile:enumerate_children("standard::*", 0)
+    if not enumerator then
         return
     end
+
+    local desktop_files = {}
+    for file in function() return enumerator:next_file() end do
+        if file:get_file_type() == "REGULAR" then
+            local name = file:get_display_name()
+            if name:match("^.*%.desktop$") then
+                table.insert(desktop_files, autostart_dir .. "/" .. name)
+            end
+        end
+    end
+
+    if #desktop_files == 0 then
+        return
+    end
+
+    -- Launch some apps before others (checked by .desktop filename).
+    -- Proton VPN gets priority so it starts connecting as early as possible.
+    local priority_files = {
+        "proton.vpn.app.gtk.desktop",
+    }
+    local function priority_rank(filename)
+        local basename = filename:match("([^/]+)$")
+        for rank, name in ipairs(priority_files) do
+            if basename == name then
+                return rank
+            end
+        end
+        return #priority_files + 1
+    end
+
+    table.sort(desktop_files, function(a, b)
+        return priority_rank(a) < priority_rank(b)
+    end)
 
     for _, filepath in ipairs(desktop_files) do
         local props = parse_desktop(filepath)
@@ -221,3 +249,6 @@ if autorun then
     -- Also load .desktop autostarts if the env var is set
     load_desktop_autostarts()
 end
+
+-- vim: set ft=lua fenc=utf-8 et sw=4 ts=8 sts=4:
+-- vim: set tw=80 fdm=marker:

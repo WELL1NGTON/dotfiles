@@ -80,3 +80,6 @@ return {
     modkey                     = modkey,
     update_titlebars_visible   = update_titlebars_visible,
 }
+
+-- vim: set ft=lua fenc=utf-8 et sw=4 ts=8 sts=4:
+-- vim: set tw=80 fdm=marker:
