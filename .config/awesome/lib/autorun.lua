@@ -1,10 +1,22 @@
 -- Startup applications launched on Awesome WM boot.
+-- Required by rc.lua; this file does not depend on anything rc.lua defines.
 
 local awful = require("awful")
 local gears = require("gears")
 
 -- enable autorun apps
 local autorun = true
+
+-- custom/temporary debug variable
+local is_debug_enabled = false
+
+local function notify_send(msg, title)
+    if not title then
+        awful.spawn.with_shell({ "notify-send", msg })
+    else
+        awful.spawn.with_shell({ "notify-send", title, msg })
+    end
+end
 
 -- List of apps to start once on start-up
 local autorun_apps = {
@@ -81,8 +93,6 @@ local function isRunning(app)
         return false
     end
 end
-
-local H = require("lib.helpers")
 
 awful.spawn.with_shell("killall -q picom")
 awful.spawn.with_shell("killall -q nm-applet")
@@ -214,9 +224,9 @@ local function load_desktop_autostarts()
             goto continue
         end
 
-        if H.is_debug_enabled then
+        if is_debug_enabled then
             local name = props.Name or filepath
-            H.notify_send("Autostart: " .. name, "Debug: .desktop autostart")
+            notify_send("Autostart: " .. name, "Debug: .desktop autostart")
         end
 
         -- Use dex to launch the .desktop file
@@ -230,8 +240,8 @@ if autorun then
     for app = 1, #autorun_apps do
         awful.spawn.single_instance(autorun_apps[app])
 
-        if H.is_debug_enabled then
-            H.notify_send(get_only_app_name(autorun_apps[app]), "Debug: autorun app started")
+        if is_debug_enabled then
+            notify_send(get_only_app_name(autorun_apps[app]), "Debug: autorun app started")
         end
     end
 
@@ -241,8 +251,8 @@ if autorun then
             awful.spawn.single_instance(autorun_apps_no_startup_id[app])
         end
 
-        if H.is_debug_enabled then
-            H.notify_send(get_only_app_name(autorun_apps_no_startup_id[app]), "Debug: autorun app (custom start) started")
+        if is_debug_enabled then
+            notify_send(get_only_app_name(autorun_apps_no_startup_id[app]), "Debug: autorun app (custom start) started")
         end
     end
 
