@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-default_wallpaper="$(xdg-user-dir PICTURES)/wallpapers/lost_papers_by_kirokaze_de7226p.mp4"
+default_wallpaper="$(xdg-user-dir PICTURES)/wallpapers/lost_papers_by_kirokaze_de7226p.gif"
 source_url="https://www.deviantart.com/kirokaze/art/Lost-Papers-858379921"
 
 : "${ANIMATED_WALLPAPER:=$default_wallpaper}"

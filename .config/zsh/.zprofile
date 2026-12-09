@@ -1,3 +1,8 @@
+# Shared user environment for login shells
+if [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/session/environment.sh" ]; then
+    . "${XDG_CONFIG_HOME:-$HOME/.config}/session/environment.sh"
+fi
+
 if command -v tldr &> /dev/null; then
     tldr --update_cache &> /dev/null &!
 fi

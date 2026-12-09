@@ -25,8 +25,9 @@ export GTK2_RC_FILES="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-2.0/gtkrc"
 
 # QT
 # export QT_QPA_PLATFORMTHEME=qt5ct
-export QT_QPA_PLATFORMTHEME=qt5ct:qt6ct
-export QT_STYLE_OVERRIDE=kvantum
+# export QT_QPA_PLATFORMTHEME=qt5ct:qt6ct
+QT_QPA_PLATFORMTHEME=kde
+# export QT_STYLE_OVERRIDE=kvantum
 
 # xinit
 export XINITRC="${XDG_CONFIG_HOME:-$HOME/.config}/X11/xinitrc"
@@ -51,10 +52,10 @@ export PIP_REQUIRE_VIRTUALENV=true
 
 # LOCALE
 export LANG=en_US.UTF-8
-export LANGUAGE=en_US:en:C:pt_BR
+export LANGUAGE=en_US:en
 export LC_ADDRESS=pt_BR.UTF-8
 export LC_COLLATE=pt_BR.UTF-8
-export LC_CTYPE=pt_BR.UTF-8
+export LC_CTYPE=en_US.UTF-8
 export LC_IDENTIFICATION=pt_BR.UTF-8
 export LC_MEASUREMENT=pt_BR.UTF-8
 export LC_MESSAGES=en_US.UTF-8

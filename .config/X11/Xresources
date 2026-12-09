@@ -2,3 +2,5 @@
 #include "Xresources.d/colors.xresources"
 #include "Xresources.d/cursor.xresources"
 #include "Xresources.d/xterm.xresources"
+
+! vim: set filetype=xdefaults expandtab shiftwidth=4 tabstop=4 softtabstop=4 textwidth=80:

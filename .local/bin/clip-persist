@@ -1,49 +1,86 @@
-#!/bin/bash
-
-# Script to persist clipboard (xclip) content for some time, allowing for paste
-# after the program that copied the content has exited and also making sure to
-# not keep data in the clipboard for too long (clean up after CLIP_TIMEOUT
-# seconds).
+#!/usr/bin/env bash
+set -o pipefail
 
 CLIP_TIMEOUT=60
-LOCKFILE="/run/user/${UID}/clip-persist.lock"
+LOCKFILE="${XDG_RUNTIME_DIR:-/run/user/$UID}/clip-persist.lock"
+
+# Allow only one instance
+exec 200>"$LOCKFILE"
+flock -n 200 || exit 0
+
 BG_PID=""
 
 cleanup() {
-    if [ -n "$BG_PID" ] && kill -0 "$BG_PID" 2>/dev/null; then
-        kill "$BG_PID" 2>/dev/null
+    if [[ -n "$BG_PID" ]]; then
+        kill "$BG_PID" 2>/dev/null || :
     fi
-    pkill -P $$ 2>/dev/null
 }
 
 trap cleanup EXIT
+trap 'exit 0' INT TERM
 
-if [ -f "$LOCKFILE" ]; then
-    OLD_PID=$(cat "$LOCKFILE")
-    echo "Lock file exists: $LOCKFILE"
-    if ps -p $OLD_PID >/dev/null; then
-        echo "Script is already running with PID $OLD_PID."
-        exit 1
-    else
-        echo "Removing stale lock file with PID $OLD_PID."
-        rm -f "$LOCKFILE"
-    fi
-fi
+# Clipboard formats that must not be replaced with plain text
+file_or_secret() {
+    grep -Eq \
+        '^(text/uri-list|x-special/gnome-copied-files|application/x-kde4-urilist|application/x-kde-cutselection|x-kde-passwordManagerHint|application/x-copyq-secret)(;.*)?$' \
+        <<< "$1"
+}
 
-# Use flock to ensure only one instance of the script runs
-exec 200>"$LOCKFILE"
-echo $$ >"$LOCKFILE"
+has_plain_text() {
+    grep -Eq \
+        '^(UTF8_STRING|STRING|TEXT|text/plain(;.*)?)$' \
+        <<< "$1"
+}
 
-while clipnotify; do
-    if [ -n "$BG_PID" ] && kill -0 "$BG_PID" 2>/dev/null; then
-        kill "$BG_PID" 2>/dev/null
-    fi
+# Use the original event-monitoring approach
+while clipnotify -s clipboard; do
 
-    CONTENT_TYPE=$(xclip -o -selection clipboard -t TARGETS 2>/dev/null | grep -m 1 "text/plain\|UTF8_STRING")
-    if [ -n "$CONTENT_TYPE" ]; then
-        xclip -o -selection clipboard | xclip -i -selection clipboard
+    # Cancel the previous expiration timer
+    if [[ -n "$BG_PID" ]]; then
+        kill "$BG_PID" 2>/dev/null || :
+        BG_PID=""
     fi
 
-    (sleep "$CLIP_TIMEOUT" && echo -n | xclip -i -selection clipboard) &
+    # Examine all available clipboard formats
+    targets="$(xclip -selection clipboard -out -target TARGETS 2>/dev/null)" || continue
+
+    # Never replace file-copy metadata or marked secrets
+    if file_or_secret "$targets" || ! has_plain_text "$targets"; then
+        continue
+    fi
+
+    # Remember which text we're managing
+    before_hash="$(
+        xclip -selection clipboard -out 2>/dev/null | sha256sum
+    )" || continue
+
+    # ORIGINAL PERSISTENCE MECHANISM
+    # xclip takes ownership so text survives app closure
+    if ! xclip -selection clipboard -out 2>/dev/null |
+         xclip -selection clipboard -in 200>&-; then
+        continue
+    fi
+
+    # Expire only if the clipboard still contains our text
+    (
+        exec 200>&-
+        sleep "$CLIP_TIMEOUT"
+
+        current_targets="$(
+            xclip -selection clipboard -out -target TARGETS 2>/dev/null
+        )" || exit 0
+
+        file_or_secret "$current_targets" && exit 0
+
+        current_hash="$(
+            xclip -selection clipboard -out 2>/dev/null | sha256sum
+        )" || exit 0
+
+        if [[ "$current_hash" == "$before_hash" ]]; then
+            printf '' | xclip -selection clipboard -in
+        fi
+    ) &
+
     BG_PID=$!
 done
+

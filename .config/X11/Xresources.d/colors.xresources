@@ -1,25 +1,64 @@
-! Xresources color scheme with stronger contrast
+! ============================================================================
+! ORIGINAL PALETTE - DISABLED (kept intact as a backup)
+! To restore it, uncomment the original entries and comment the new ones.
+! ============================================================================
+! ! Xresources color scheme with stronger contrast
+!
+! *.background:   #000810
+! *.foreground:   #C2C7AE
+! *.cursorColor:  #EFD977
+!
+! ! Normal colors (darker base)
+! *.color0:       #142434
+! *.color1:       #B45464
+! *.color2:       #3A6366
+! *.color3:       #D69D60
+! *.color4:       #244C5C
+! *.color5:       #797868
+! *.color6:       #357C90
+! *.color7:       #C2AC93
+!
+! ! Bright colors (lightened for contrast)
+! *.color8:       #43424B
+! *.color9:       #E46C54
+! *.color10:      #6FA3A4
+! *.color11:      #EFD977
+! *.color12:      #4FA0B5
+! *.color13:      #C2C7AE
+! *.color14:      #5FB5C5
+! *.color15:      #FFFFFF
 
-*.background:  #000810
-*.foreground:  #C2C7AE
-*.cursorColor: #EFD977
+! ============================================================================
+! FADING HOURS
+! Inspired by "Lost Papers", an animation by Kirokaze. Base colors were
+! extracted using ColorKit (https://colorkit.co/color-palette-from-image/)
+! and adjusted for readable terminal ANSI colors and the artwork`s atmosphere:
+! nearly-black evening shadows, muted blue-green tones and warm sunset orange.
+! ============================================================================
 
-! Normal colors (darker base)
-*.color0:  #142434
-*.color1:  #B45464
-*.color2:  #3A6366
-*.color3:  #D69D60
-*.color4:  #244C5C
-*.color5:  #797868
-*.color6:  #357C90
-*.color7:  #C2AC93
+! Base
+*.background:   #000204
+*.foreground:   #D8CBB4
+*.cursorColor:  #FF963F
 
-! Bright colors (lightened for contrast)
-*.color8:  #43424B
-*.color9:  #E46C54
-*.color10: #6FA3A4
-*.color11: #EFD977
-*.color12: #4FA0B5
-*.color13: #C2C7AE
-*.color14: #5FB5C5
-*.color15: #FFFFFF
+! Normal colors: shadow, terracotta, foliage, sunset, slate, rose, teal, paper
+*.color0:       #101F2A
+*.color1:       #B9634F
+*.color2:       #8BC594
+*.color3:       #F09A55
+*.color4:       #588B9B
+*.color5:       #AC8281
+*.color6:       #6B9F9E
+*.color7:       #C4B8A2
+
+! Bright colors: dusk, coral, sunlit foliage, golden light, sky, rose, mist, ivory
+*.color8:       #506F74
+*.color9:       #DE795F
+*.color10:      #B3DBA9
+*.color11:      #FFB76B
+*.color12:      #80B4BF
+*.color13:      #C39A95
+*.color14:      #93C2BC
+*.color15:      #F1E6D1
+
+! vim: set filetype=xdefaults expandtab shiftwidth=4 tabstop=4 softtabstop=4 textwidth=80:

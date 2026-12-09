@@ -7,6 +7,9 @@ if command -v nvidia-settings >/dev/null 2>&1 && [ -f "${XDG_CONFIG_HOME:-$HOME/
     nvidia-settings --load-config-only --config=${XDG_CONFIG_HOME:-$HOME/.config}/nvidia/settings
 fi
 
+# if [ -f "$HOME/.config/shell/environment.sh" ]; then
+#   . "$HOME/.config/shell/environment.sh"
+# fi
 # Source zsh dotfiles if they exist
 # if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zlogin" ]; then
 #     . "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zlogin"
@@ -54,6 +57,19 @@ xidlehook --detect-sleep --timer 1800 'systemctl suspend' '' &
 if command -v dbus-update-activation-environment >/dev/null 2>&1; then
     dbus-update-activation-environment --systemd \
         DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS PATH WAYLAND_DISPLAY \
-        XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP DESKTOP_SESSION XDG_DATA_DIRS
-    systemctl --user import-environment DISPLAY XAUTHORITY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP DESKTOP_SESSION
+        XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP DESKTOP_SESSION XDG_DATA_DIRS \
+        QT_QPA_PLATFORMTHEME LANG LANGUAGE LC_MESSAGES LC_CTYPE LC_NUMERIC LC_TIME
+
+    systemctl --user import-environment \
+        DISPLAY XAUTHORITY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP \
+        DESKTOP_SESSION QT_QPA_PLATFORMTHEME
 fi
+
+# export QT_QPA_PLATFORMTHEME=kde
+
+# Temporary debugging
+printf 'SDDM Xprofile: QT=%s LANG=%s\n' \
+    "${QT_QPA_PLATFORMTHEME:-<unset>}" \
+    "${LANGUAGE:-<unset>}" \
+    >> "$HOME/.cache/xprofile-debug.log"
+

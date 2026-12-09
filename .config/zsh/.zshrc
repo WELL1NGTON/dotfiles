@@ -47,40 +47,39 @@ plugins=(
   git
   dotnet
   pip
-  # docker
-  # docker-compose
   firewalld
   podman
 
   # > source https://github.com/zsh-users/zsh-syntax-highlighting
   zsh-syntax-highlighting
-
-  # https://python-poetry.org/docs/#installing-with-the-official-installer
-  # poetry
 )
 
 source ${ZSH:-$HOME/.local/share/oh-my-zsh}/oh-my-zsh.sh
 
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
 eval "$(pyenv init -)"
-eval "$(zoxide init zsh)"
 
 source ${ZDOTDIR:-"$XDG_CONFIG_HOME"/zsh}/aliases.zsh
 
-if [[ "$TERM" == "xterm-kitty" ]]; then
-  fastfetch
-elif then;
-  fastfetch --logo-type builtin --logo arch --logo-width 0
+if [[ -o interactive ]] && [[ -z "$ZED_TERM" ]]; then
+  eval "$(zoxide init zsh)"
+
+  if [[ "$TERM" == "xterm-kitty" ]]; then
+    fastfetch
+  elif then;
+    fastfetch --logo-type builtin --logo arch --logo-width 0
+  fi
+
+  distro_id=$(awk -F'=' '/^ID=/ {print tolower($2)}' /etc/*-release 2>/dev/null)
+
+  if [ "$distro_id" = "arch" ]; then
+    source $ZDOTDIR/arch-scripts.zsh
+  fi
+
+  zshrc_local="${ZDOTDIR:-$XDG_CONFIG_HOME/zsh}/.zshrc.local"
+
+  if [ -f $zshrc_local ]; then
+      source $zshrc_local
+  fi
 fi
 
-distro_id=$(awk -F'=' '/^ID=/ {print tolower($2)}' /etc/*-release 2>/dev/null)
-
-if [ "$distro_id" = "arch" ]; then
-  source $ZDOTDIR/arch-scripts.zsh
-fi
-
-zshrc_local="${ZDOTDIR:-$XDG_CONFIG_HOME/zsh}/.zshrc.local"
-
-if [ -f $zshrc_local ]; then
-    source $zshrc_local
-fi
